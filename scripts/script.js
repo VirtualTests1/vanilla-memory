@@ -200,7 +200,10 @@ window.addEventListener('load', function() {
         const cardElOne = cards[cardOne];
         const cardElTwo = cards[cardTwo];
         
-        if (pickedCards[0] === pickedCards[1]) {
+        const pairIdOne = currentCardsArr[cardOne].pairId;
+        const pairIdTwo = currentCardsArr[cardTwo].pairId;
+        
+        if (pairIdOne === pairIdTwo) {
             cardsPlayed.push(pickedCards);
             
             cardElOne.classList.add('matched');
@@ -248,7 +251,7 @@ window.addEventListener('load', function() {
             return;
         }
         
-        pickedCards.push(currentCardsArr[cardId].name);
+        pickedCards.push(currentCardsArr[cardId].pairId);
         pickedCardsId.push(cardId);
         
         this.classList.add('flipped');
@@ -295,37 +298,61 @@ window.addEventListener('load', function() {
         let baseCards = [];
         
         if (customCardImages.length > 0 && customCardsCheckbox.checked) {
-            if (customCardImages.length >= config.pairs) {
+            const customCount = customCardImages.length;
+            
+            if (customCount >= config.pairs) {
                 baseCards = customCardImages.slice(0, config.pairs);
             } else {
-                baseCards = [];
-                for (let i = 0; i < config.pairs; i++) {
-                    const sourceIndex = i % customCardImages.length;
+                baseCards = [...customCardImages];
+                const remaining = config.pairs - customCount;
+                
+                const availableDefaults = defaultCardsArr.slice();
+                shuffleArr(availableDefaults);
+                
+                for (let i = 0; i < remaining && availableDefaults.length > 0; i++) {
+                    const defaultIndex = i % availableDefaults.length;
                     baseCards.push({
-                        ...customCardImages[sourceIndex],
-                        name: `custom-${i}`
+                        ...availableDefaults[defaultIndex],
+                        name: `supplement-${availableDefaults[defaultIndex].name}-${i}`
                     });
+                }
+                
+                if (baseCards.length < config.pairs) {
+                    const stillNeeded = config.pairs - baseCards.length;
+                    const allAvailable = [...customCardImages, ...defaultCardsArr];
+                    
+                    for (let i = 0; i < stillNeeded; i++) {
+                        const sourceIndex = i % allAvailable.length;
+                        const loopRound = Math.floor(i / allAvailable.length);
+                        baseCards.push({
+                            ...allAvailable[sourceIndex],
+                            name: `loop-${loopRound}-${allAvailable[sourceIndex].name}`
+                        });
+                    }
                 }
             }
         } else {
             if (defaultCardsArr.length >= config.pairs) {
                 baseCards = defaultCardsArr.slice(0, config.pairs);
             } else {
-                baseCards = [];
-                for (let i = 0; i < config.pairs; i++) {
+                baseCards = [...defaultCardsArr];
+                const remaining = config.pairs - defaultCardsArr.length;
+                
+                for (let i = 0; i < remaining; i++) {
                     const sourceIndex = i % defaultCardsArr.length;
+                    const loopRound = Math.floor(i / defaultCardsArr.length);
                     baseCards.push({
                         ...defaultCardsArr[sourceIndex],
-                        name: `${defaultCardsArr[sourceIndex].name}-${i}`
+                        name: `loop-${loopRound}-${defaultCardsArr[sourceIndex].name}`
                     });
                 }
             }
         }
         
         const cardPairs = [];
-        baseCards.forEach(card => {
-            cardPairs.push({ ...card });
-            cardPairs.push({ ...card });
+        baseCards.forEach((card, index) => {
+            cardPairs.push({ ...card, pairId: index });
+            cardPairs.push({ ...card, pairId: index });
         });
         
         shuffleArr(cardPairs);
@@ -654,9 +681,19 @@ window.addEventListener('load', function() {
             }
             
             const config = difficultyConfig[currentDifficulty];
-            if (customCardImages.length < config.pairs) {
-                const willRepeat = Math.ceil(config.pairs / customCardImages.length);
-                alert(`当前已上传 ${customCardImages.length} 张图片，选择的难度需要 ${config.pairs} 对卡片。系统将循环复用图片（每张图片会被使用 ${willRepeat} 次）。`);
+            const customCount = customCardImages.length;
+            const defaultCount = defaultCardsArr.length;
+            
+            if (customCount < config.pairs) {
+                const totalAvailable = customCount + defaultCount;
+                
+                if (totalAvailable >= config.pairs) {
+                    const supplementCount = config.pairs - customCount;
+                    alert(`当前已上传 ${customCount} 张自定义图片，选择的难度需要 ${config.pairs} 对卡片。\n\n系统将从默认图片库中抽取 ${supplementCount} 张图片来补充。`);
+                } else {
+                    const loopRounds = Math.ceil(config.pairs / totalAvailable);
+                    alert(`当前已上传 ${customCount} 张自定义图片，加上默认图片库的 ${defaultCount} 张，共 ${totalAvailable} 张可用图片。\n\n选择的难度需要 ${config.pairs} 对卡片，系统将循环使用所有可用图片（共循环 ${loopRounds} 轮）。`);
+                }
             }
         }
         
