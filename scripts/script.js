@@ -295,9 +295,31 @@ window.addEventListener('load', function() {
         let baseCards = [];
         
         if (customCardImages.length > 0 && customCardsCheckbox.checked) {
-            baseCards = customCardImages.slice(0, config.pairs);
+            if (customCardImages.length >= config.pairs) {
+                baseCards = customCardImages.slice(0, config.pairs);
+            } else {
+                baseCards = [];
+                for (let i = 0; i < config.pairs; i++) {
+                    const sourceIndex = i % customCardImages.length;
+                    baseCards.push({
+                        ...customCardImages[sourceIndex],
+                        name: `custom-${i}`
+                    });
+                }
+            }
         } else {
-            baseCards = defaultCardsArr.slice(0, config.pairs);
+            if (defaultCardsArr.length >= config.pairs) {
+                baseCards = defaultCardsArr.slice(0, config.pairs);
+            } else {
+                baseCards = [];
+                for (let i = 0; i < config.pairs; i++) {
+                    const sourceIndex = i % defaultCardsArr.length;
+                    baseCards.push({
+                        ...defaultCardsArr[sourceIndex],
+                        name: `${defaultCardsArr[sourceIndex].name}-${i}`
+                    });
+                }
+            }
         }
         
         const cardPairs = [];
@@ -542,9 +564,7 @@ window.addEventListener('load', function() {
             return;
         }
         
-        customCardImages = [];
-        previewContainer.innerHTML = '';
-        
+        const startIndex = customCardImages.length;
         let loadedCount = 0;
         
         imageFiles.forEach((file, index) => {
@@ -554,7 +574,7 @@ window.addEventListener('load', function() {
                 const imgSrc = e.target.result;
                 
                 customCardImages.push({
-                    name: `custom-${index}`,
+                    name: `custom-${startIndex + index}`,
                     img: imgSrc
                 });
                 
@@ -567,7 +587,7 @@ window.addEventListener('load', function() {
                 
                 if (loadedCount === imageFiles.length) {
                     if (customCardImages.length % 2 !== 0) {
-                        alert('提示：图片数量为奇数，最后一张将不会被使用。');
+                        alert('提示：当前图片总数为奇数，游戏时会自动循环复用图片。');
                     }
                 }
             };
@@ -627,18 +647,16 @@ window.addEventListener('load', function() {
     });
 
     startGameBtn.addEventListener('click', function() {
-        const config = difficultyConfig[currentDifficulty];
-        
         if (customCardsCheckbox.checked) {
-            const minPairs = 1;
-            if (customCardImages.length < minPairs) {
-                alert(`请至少上传 ${minPairs} 张图片以开始游戏！`);
+            if (customCardImages.length === 0) {
+                alert('请至少上传1张图片以开始游戏！');
                 return;
             }
             
+            const config = difficultyConfig[currentDifficulty];
             if (customCardImages.length < config.pairs) {
-                alert(`当前难度需要 ${config.pairs} 对图片（共 ${config.pairs * 2} 张）。请上传更多图片或选择更低难度。`);
-                return;
+                const willRepeat = Math.ceil(config.pairs / customCardImages.length);
+                alert(`当前已上传 ${customCardImages.length} 张图片，选择的难度需要 ${config.pairs} 对卡片。系统将循环复用图片（每张图片会被使用 ${willRepeat} 次）。`);
             }
         }
         
