@@ -16,18 +16,128 @@
             <h1>Vanilla Memory</h1>
         </header>
         <main>
-            <h2>Turns: <span class="tries" id="tries"></span><span class="message" id="message"></span></h2>
-            <div class="grid-wrapper">
-                <button id="resetBtn">Play again?</button>
-                <div class="memory-grid" id="memory-grid"></div>
-                <div class="grid-overlay hidden"></div>
+            <div class="menu-screen" id="menu-screen">
+                <div class="difficulty-selection">
+                    <h2>选择难度</h2>
+                    <div class="difficulty-buttons">
+                        <button class="difficulty-btn" data-difficulty="easy">简单 (4×4 / 8对)</button>
+                        <button class="difficulty-btn" data-difficulty="medium">中等 (6×6 / 18对)</button>
+                        <button class="difficulty-btn" data-difficulty="hard">困难 (8×8 / 32对)</button>
+                    </div>
+                </div>
+                
+                <div class="game-modes">
+                    <h2>游戏模式</h2>
+                    <div class="mode-options">
+                        <label class="mode-option">
+                            <input type="radio" name="game-mode" value="normal" checked>
+                            <span>普通模式</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="game-mode" value="timed">
+                            <span>限时挑战</span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="game-mode" value="limited-turns">
+                            <span>步数限制</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="extra-options">
+                    <h2>额外选项</h2>
+                    <div class="extra-options-container">
+                        <label class="extra-option">
+                            <input type="checkbox" id="memory-preview" class="checkbox-input">
+                            <span class="checkmark"></span>
+                            <span class="option-text">记忆预览 (开局展示3秒)</span>
+                        </label>
+                        <label class="extra-option">
+                            <input type="checkbox" id="custom-cards" class="checkbox-input">
+                            <span class="checkmark"></span>
+                            <span class="option-text">自定义卡片</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div id="custom-cards-section" class="custom-cards-section hidden">
+                    <h3>上传自定义卡片图片</h3>
+                    <p class="upload-hint">请上传偶数张图片（最少2张，最多32张）</p>
+                    <div class="upload-area" id="upload-area">
+                        <input type="file" id="file-input" accept="image/*" multiple>
+                        <div class="upload-text">
+                            <p>点击或拖拽图片到此处</p>
+                        </div>
+                    </div>
+                    <div class="preview-container" id="preview-container"></div>
+                </div>
+                
+                <button id="start-game-btn">开始游戏</button>
             </div>
             
+            <div class="game-screen hidden" id="game-screen">
+                <div class="stats-panel">
+                    <div class="stat-item">
+                        <span class="stat-label">剩余卡片</span>
+                        <span class="stat-value" id="remaining-cards">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">用时</span>
+                        <span class="stat-value" id="timer">00:00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">连击</span>
+                        <span class="stat-value" id="combo">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">步数</span>
+                        <span class="stat-value" id="tries">0</span>
+                    </div>
+                    <div class="stat-item" id="timed-mode-item">
+                        <span class="stat-label">剩余时间</span>
+                        <span class="stat-value" id="time-limit">--:--</span>
+                    </div>
+                    <div class="stat-item" id="turns-mode-item">
+                        <span class="stat-label">剩余步数</span>
+                        <span class="stat-value" id="turns-limit">--</span>
+                    </div>
+                </div>
+                
+                <div class="message-container">
+                    <span class="message" id="message"></span>
+                </div>
+                
+                <div class="grid-wrapper" id="grid-wrapper">
+                    <button id="resetBtn">重新开始</button>
+                    <button id="back-to-menu-btn">返回菜单</button>
+                    <div class="memory-grid" id="memory-grid"></div>
+                    <div class="grid-overlay hidden"></div>
+                </div>
+                
+                <div class="memory-preview-overlay hidden" id="memory-preview-overlay">
+                    <div class="preview-countdown">
+                        <span id="preview-countdown-text">3</span>
+                    </div>
+                </div>
+                
+                <div class="game-over-overlay hidden" id="game-over-overlay">
+                    <div class="game-over-content">
+                        <h2 id="game-over-title">游戏结束</h2>
+                        <p id="game-over-message"></p>
+                        <div class="game-over-stats">
+                            <p>用时: <span id="final-time">00:00</span></p>
+                            <p>步数: <span id="final-tries">0</span></p>
+                            <p>最高连击: <span id="final-combo">0</span></p>
+                        </div>
+                        <button id="play-again-btn">再玩一次</button>
+                        <button id="menu-btn">返回菜单</button>
+                    </div>
+                </div>
+            </div>
         </main>
-        <footer>
-
-        </footer>
-
+        
+        <div class="fireworks-container hidden" id="fireworks-container"></div>
+        
         <script src="scripts/script.js" async defer></script>
     </body>
 </html>
